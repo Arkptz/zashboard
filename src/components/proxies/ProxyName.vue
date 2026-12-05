@@ -24,12 +24,26 @@
       />
       <template v-else>{{ dialerProxy }}</template>
     </span>
+    <span
+      v-for="badge in headerBadges"
+      :key="badge.key"
+      :title="badge.title"
+      :class="[
+        'ml-1 shrink-0 rounded px-1 py-px text-[10px] leading-none font-medium tracking-tight tabular-nums',
+        badge.tone === 'warning'
+          ? 'bg-warning/20 text-warning'
+          : 'bg-base-300 text-base-content/75',
+      ]"
+    >
+      {{ badge.label }}
+    </span>
   </div>
 </template>
 
 <script setup lang="ts">
 import HighlightText from '@/components/common/HighlightText.vue'
 import { proxyMap } from '@/assembly/proxies'
+import { buildMetadataBadges } from '@/helper/node-metadata'
 import { computed } from 'vue'
 import ProxyIcon from './ProxyIcon.vue'
 
@@ -54,4 +68,5 @@ const icon = computed(() => {
 const dialerProxy = computed(() => {
   return node.value?.['dialer-proxy']
 })
+const headerBadges = computed(() => buildMetadataBadges(node.value?.metadata, true))
 </script>

@@ -41,6 +41,19 @@ export type History = {
   delay: number
 }[]
 
+export type ProxyNodeMetadata = {
+  subscription?: string
+  protocol?: string
+  cost_class?: string
+  exit_eu_country?: string | null
+  exit_ru_country?: string | null
+  split_routed_ru?: boolean
+  speed_mbps?: number | null
+  ping_ms?: number | null
+  uplink_score?: number | null
+  last_checked_at?: number | null
+}
+
 export type Proxy = {
   id?: string
   name: string
@@ -64,6 +77,7 @@ export type Proxy = {
   testUrl?: string
   'dialer-proxy'?: string
   'provider-name'?: string
+  metadata?: ProxyNodeMetadata
 }
 
 export type SubscriptionInfo = {

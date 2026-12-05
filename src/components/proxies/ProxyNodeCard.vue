@@ -24,13 +24,23 @@
       >
     </div>
 
-    <div class="flex h-4 w-full items-center justify-between">
-      <span
-        :class="`truncate text-xs tracking-tight ${active ? 'text-primary-content' : 'text-base-content/60'}`"
-        @mouseenter="checkTruncation"
-      >
-        {{ typeDescription }}
-      </span>
+    <div class="flex h-4 w-full items-center justify-between gap-1">
+      <div class="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
+        <span
+          :class="`truncate text-xs tracking-tight ${active ? 'text-primary-content' : 'text-base-content/60'}`"
+          @mouseenter="checkTruncation"
+        >
+          {{ typeDescription }}
+        </span>
+        <span
+          v-for="badge in metadataBadges"
+          :key="badge.key"
+          :title="badge.title"
+          :class="badgeClass(badge.tone)"
+        >
+          {{ badge.label }}
+        </span>
+      </div>
       <LatencyTag
         :class="[isSmallCard && 'h-4! w-8! rounded-md!', 'shrink-0']"
         :name="node.name"
@@ -45,6 +55,7 @@
 <script setup lang="ts">
 import { smartWeightsMap } from '@/assembly/proxies'
 import { PROXY_CARD_SIZE, PROXY_SORT_TYPE } from '@/constant'
+import { buildMetadataBadges, type MetadataBadgeTone } from '@/helper/node-metadata'
 import { checkTruncation } from '@/helper/tooltip'
 import {
   highlightProxyNode,
@@ -86,6 +97,21 @@ const typeDescription = computed(() => {
 
   return [type, isUDP, smartDesc, isV6].filter(Boolean).join(isSmallCard.value ? '/' : ' / ')
 })
+const metadataBadges = computed(() => buildMetadataBadges(node.value?.metadata, isSmallCard.value))
+const badgeClass = (tone: MetadataBadgeTone) => {
+  const base =
+    'shrink-0 rounded px-1 py-px text-[10px] leading-none font-medium tracking-tight tabular-nums select-none'
+  if (props.active) {
+    return `${base} bg-primary-content/20 text-primary-content`
+  }
+  if (tone === 'warning') {
+    return `${base} bg-warning/20 text-warning`
+  }
+  if (tone === 'error') {
+    return `${base} bg-error/15 text-error`
+  }
+  return `${base} bg-base-300 text-base-content/80`
+}
 
 const scrollNodeIntoView = inject(scrollNodeIntoViewKey, null)
 const latencyTipAnimationClass = computed(() =>
