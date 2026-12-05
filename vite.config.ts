@@ -38,6 +38,7 @@ export default defineConfig({
     vue(),
     vueJsx(),
     VitePWA({
+      selfDestroying: true,
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'favicon-dark.svg'],
       workbox: {

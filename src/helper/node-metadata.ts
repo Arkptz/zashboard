@@ -28,7 +28,11 @@ export const buildMetadataSummaryTitle = (meta?: ProxyNodeMetadata): string => {
   }
 
   if (meta.cost_class) {
-    parts.push(`Cost: ${meta.cost_class}`)
+    if (typeof meta.quota_gb === 'number' && Number.isFinite(meta.quota_gb) && meta.quota_gb > 0) {
+      parts.push(`Cost: ${meta.cost_class} (${Math.round(meta.quota_gb)} GB)`)
+    } else {
+      parts.push(`Cost: ${meta.cost_class}`)
+    }
   }
 
   if (typeof meta.speed_mbps === 'number' && Number.isFinite(meta.speed_mbps) && meta.speed_mbps > 0) {
@@ -78,9 +82,17 @@ export const buildMetadataBadges = (
   }
 
   if (meta.cost_class === 'metered') {
+    const q = typeof meta.quota_gb === 'number' && Number.isFinite(meta.quota_gb) && meta.quota_gb > 0
+      ? Math.round(meta.quota_gb)
+      : 0
+    const costLabel = q >= 1000
+      ? `LTE ${(q / 1000).toFixed(q % 1000 === 0 ? 0 : 1)}T`
+      : q > 0
+        ? `${q}G`
+        : 'LTE'
     badges.push({
       key: 'cost',
-      label: 'LTE',
+      label: costLabel,
       tone: 'warning',
       title: summaryTitle,
     })
@@ -129,6 +141,9 @@ export const buildMetadataSearchText = (meta?: ProxyNodeMetadata): string => {
   if (meta.split_routed_ru) tokens.push('split')
   if (meta.cost_class) tokens.push(meta.cost_class)
   if (meta.cost_class === 'metered') tokens.push('lte')
+  if (typeof meta.quota_gb === 'number' && Number.isFinite(meta.quota_gb) && meta.quota_gb > 0) {
+    tokens.push(`${Math.round(meta.quota_gb)}g`)
+  }
   if (meta.subscription) tokens.push(meta.subscription)
 
   return tokens.join(' ')

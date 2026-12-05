@@ -97,7 +97,7 @@ const typeDescription = computed(() => {
 
   return [type, isUDP, smartDesc, isV6].filter(Boolean).join(isSmallCard.value ? '/' : ' / ')
 })
-const metadataBadges = computed(() => buildMetadataBadges(node.value?.metadata, isSmallCard.value))
+const metadataBadges = computed(() => buildMetadataBadges(node.value?.metadata, false))
 const badgeClass = (tone: MetadataBadgeTone) => {
   const base =
     'shrink-0 rounded px-1 py-px text-[10px] leading-none font-medium tracking-tight tabular-nums select-none'

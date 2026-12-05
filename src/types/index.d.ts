@@ -45,6 +45,7 @@ export type ProxyNodeMetadata = {
   subscription?: string
   protocol?: string
   cost_class?: string
+  quota_gb?: number | null
   exit_eu_country?: string | null
   exit_ru_country?: string | null
   split_routed_ru?: boolean
